@@ -12,6 +12,7 @@
 ### Fixed
 
 - Fix `calc_hashsums` info option name.
+- Fix enabling `use_s3_urls` or `use_gcs_urls` without using S3 or GCS service
 
 ## [3.0.0] - 2023-12-28
 
