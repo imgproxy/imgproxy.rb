@@ -30,6 +30,8 @@ module Imgproxy
       end
 
       def use_s3_url(image)
+        return unless defined?(::ActiveStorage::Service::S3Service)
+
         config.use_s3_urls && service(image).is_a?(::ActiveStorage::Service::S3Service)
       end
 
@@ -38,6 +40,8 @@ module Imgproxy
       end
 
       def use_gcs_url(image)
+        return unless defined?(::ActiveStorage::Service::GCSService)
+
         config.use_gcs_urls && service(image).is_a?(::ActiveStorage::Service::GCSService)
       end
 

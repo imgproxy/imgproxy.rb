@@ -93,6 +93,15 @@ RSpec.describe Imgproxy::UrlAdapters::ActiveStorage do
       end
     end
 
+    context 'with non-S3 service' do
+      let(:active_storage_service_name) { :local }
+
+      it 'builds http URL' do
+        expect(Imgproxy.url_for(user.avatar)).to end_with \
+          "/plain/#{Rails.application.routes.url_helpers.url_for(user.avatar)}"
+      end
+    end
+
     describe "extension" do
       it "builds URL with ActiveStorage extension" do
         expect(user.avatar.imgproxy_url(width: 200)).to eq(
@@ -131,6 +140,15 @@ RSpec.describe Imgproxy::UrlAdapters::ActiveStorage do
       it "uses primary service to build URL" do
         expect(Imgproxy.url_for(user.avatar)).to end_with \
           "/plain/gs://uploads/#{user.avatar.key}"
+      end
+    end
+
+    context 'with non-GCS service' do
+      let(:active_storage_service_name) { :local }
+
+      it 'builds http URL' do
+        expect(Imgproxy.url_for(user.avatar)).to end_with \
+          "/plain/#{Rails.application.routes.url_helpers.url_for(user.avatar)}"
       end
     end
 
