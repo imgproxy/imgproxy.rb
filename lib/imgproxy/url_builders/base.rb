@@ -61,6 +61,8 @@ module Imgproxy
 
         @use_short_options =
           not_nil_or(options.delete(:use_short_options), config.use_short_options)
+        @arguments_separator =
+          not_nil_or(options.delete(:arguments_separator), config.arguments_separator)
         @base64_encode_url =
           not_nil_or(options.delete(:base64_encode_url), config.base64_encode_urls)
         @escape_plain_url =
@@ -72,7 +74,7 @@ module Imgproxy
 
       def option_strings
         @option_strings ||= @options.map do |key, value|
-          [option_alias(key), value].join(":")
+          [option_alias(key), value].join(@arguments_separator)
         end
       end
 

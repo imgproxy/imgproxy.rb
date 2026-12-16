@@ -125,6 +125,7 @@ end
 * `raw_salt` (`IMGPROXY_RAW_SALT`) - Raw (not hex-encoded) signature salt. Default: `nil`.
 * `signature_size` (`IMGPROXY_SIGNATURE_SIZE`) - Signature size. See [URL signature](https://docs.imgproxy.net/configuration/options#url-signature) section of imgproxy docs. Default: 32.
 * `use_short_options` (`IMGPROXY_USE_SHORT_OPTIONS`) - Use short processing options names (`rs` for `resize`, `g` for `gravity`, etc). Default: true.
+* `arguments_separator` (`IMGPROXY_ARGUMENTS_SEPARATOR`) - Processing/info options arguments separator. Should match the `IMGPROXY_ARGUMENTS_SEPARATOR` of your imgproxy server. Default: `:`.
 * `base64_encode_urls` (`IMGPROXY_BASE64_ENCODE_URLS`) - Encode source URLs to base64. Default: false.
 * `always_escape_plain_urls` (`IMGPROXY_ALWAYS_ESCAPE_PLAIN_URLS`) - Always escape plain source URLs even when ones don't need to be escaped. Default: false.
 * `source_url_encryption_key` (`IMGPROXY_SOURCE_URL_ENCRYPTION_KEY`) - Hex-encoded source URL encryption key. Default: `nil`.
@@ -268,6 +269,7 @@ info_builder.url_for("http://images.example.com/images/image2.jpg")
 
 * `base64_encode_url` — per-call redefinition of `base64_encode_urls` config.
 * `escape_plain_url` — per-call redefinition of `always_escape_plain_urls` config.
+* `arguments_separator` — per-call redefinition of `arguments_separator` config.
 * `use_short_options` — per-call redefinition of `use_short_options` config.
 * `encrypt_source_url` - _(pro)_ per-call redefinition of `always_encrypt_source_urls` config.
 * `source_url_encryption_iv` - _(pro)_ an initialization vector (IV) to be used for the source URL encryption if encryption is needed. If not specified, a random IV is used.
