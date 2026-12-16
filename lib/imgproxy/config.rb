@@ -12,6 +12,10 @@ module Imgproxy
   #   Use short processing option names (+rs+ for +resize+, +g+ for +gravity+, etc).
   #   Defaults to true
   #   @return [String]
+  # @!attribute arguments_separator
+  #   Processing/info options arguments separator. Should match
+  #   +IMGPROXY_ARGUMENTS_SEPARATOR+ of the imgproxy server. Defaults to +:+
+  #   @return [String]
   # @!attribute base64_encode_urls
   #   Base64 encode the URL. Defaults to false
   #   @return [String]
@@ -36,6 +40,7 @@ module Imgproxy
   class Config < Anyway::Config
     attr_config(
       use_short_options: true,
+      arguments_separator: ":",
       base64_encode_urls: false,
       always_escape_plain_urls: false,
       use_s3_urls: false,
@@ -47,6 +52,7 @@ module Imgproxy
 
     coerce_types(
       use_short_options: :boolean,
+      arguments_separator: :string,
       base64_encode_urls: :boolean,
       always_escape_plain_urls: :boolean,
       use_s3_urls: :boolean,

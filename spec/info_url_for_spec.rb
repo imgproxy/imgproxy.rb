@@ -156,6 +156,28 @@ RSpec.describe Imgproxy, ".info_url_for" do
     end
   end
 
+  context "when arguments_separator config is set" do
+    before { described_class.config.arguments_separator = "," }
+
+    it "builds URL with the custom arguments separator" do
+      expect(url).to eq(
+        "http://imgproxy.test/info/unsafe/#{casted_options.tr(":", ",")}/" \
+        "plain/https://images.test/image.jpg",
+      )
+    end
+  end
+
+  context "when arguments_separator option is set" do
+    before { options[:arguments_separator] = "," }
+
+    it "builds URL with the custom arguments separator" do
+      expect(url).to eq(
+        "http://imgproxy.test/info/unsafe/#{casted_options.tr(":", ",")}/" \
+        "plain/https://images.test/image.jpg",
+      )
+    end
+  end
+
   context "when use_short_options config is false" do
     before { described_class.config.use_short_options = false }
 

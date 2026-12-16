@@ -8,6 +8,7 @@
 - Add `smart_subsample` argument to the `webp_options` processing option.
 - Add `watermark_rotate` processing option support.
 - Add `fill`, `focus_x`, and `focus_y` arguments to the `video_thumbnail_tile` processing option.
+- Add `arguments_separator` config option (`IMGPROXY_ARGUMENTS_SEPARATOR`) and `arguments_separator` URL builder option.
 
 ### Fixed
 
