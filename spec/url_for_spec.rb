@@ -122,6 +122,11 @@ RSpec.describe Imgproxy, ".url_for" do
         draw: true,
         class_names: %w[class1 class2],
       },
+      colorize: {
+        opacity: 0.5,
+        color: "ff0000",
+        keep_alpha: true,
+      },
       gradient: {
         opacity: 0.5,
         color: "ffffff",
@@ -255,6 +260,7 @@ RSpec.describe Imgproxy, ".url_for" do
       "ush:always:10:20",
       "bd:10:class1:class2",
       "dd:1:class1:class2",
+      "col:0.5:ff0000:1",
       "gr:0.5:ffffff:down:0.25:0.75",
       "wm:0.5:noea:10:5:0.1",
       "wmu:aHR0cHM6Ly9pbWFnZXMudGVzdC93bS5zdmc",
@@ -330,6 +336,7 @@ RSpec.describe Imgproxy, ".url_for" do
       "unsharp_masking:always:10:20",
       "blur_detections:10:class1:class2",
       "draw_detections:1:class1:class2",
+      "colorize:0.5:ff0000:1",
       "gradient:0.5:ffffff:down:0.25:0.75",
       "watermark:0.5:noea:10:5:0.1",
       "watermark_url:aHR0cHM6Ly9pbWFnZXMudGVzdC93bS5zdmc",

@@ -33,6 +33,7 @@ module Imgproxy
       unsharp_masking: :ush,
       blur_detections: :bd,
       draw_detections: :dd,
+      colorize: :col,
       gradient: :gr,
       watermark: :wm,
       watermark_url: :wmu,

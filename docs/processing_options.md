@@ -352,6 +352,18 @@
 }
 ```
 
+### [colorize (pro)](https://docs.imgproxy.net/usage/processing#colorize)
+
+```ruby
+{
+  colorize: {
+    opacity: Float,
+    color: String,
+    keep_alpha: true || false,
+  }
+}
+```
+
 ### [gradient (pro)](https://docs.imgproxy.net/usage/processing#gradient)
 
 ```ruby
