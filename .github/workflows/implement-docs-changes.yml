@@ -119,16 +119,23 @@ jobs:
 
             1. Get the docs diff. List changed files first to keep the output small:
                `gh api repos/imgproxy/imgproxy-docs/compare/${{ steps.check.outputs.range }} --jq '.files[] | [.filename, .status] | @tsv'`
-               Pick the pages of the current (unversioned) docs that describe the URL API:
-               processing options and info options. Ignore copies of older doc versions and
-               pages about server configuration, caching, monitoring, etc. — they don't
-               affect URL generation. Then read only the patches of the pages you picked:
+               Pick the pages of the current (unversioned) docs that can affect URLs the gem
+               builds: processing and info options, and server configuration. Ignore copies of
+               older doc versions. Then read only the patches of the pages you picked:
                `... --jq '.files[] | select(.filename == "<path>") | .patch'`
 
-            2. Decide whether the gem needs changes. It does when a processing or info option,
-               or an argument of one, was added, renamed, removed, or its argument order/format
-               changed. Check how the gem currently handles each affected option.
-               Wording, examples, or description-only changes need no code changes.
+            2. Decide whether the gem needs changes. It does when:
+               - a processing or info option, or an argument of one, was added, renamed,
+                 removed, or its argument order/format changed;
+               - a server config option was added or changed that affects how URLs must be
+                 built, signed, or encoded (e.g. separators, signature/key/salt settings,
+                 source URL encoding/encryption). The gem mirrors such settings in its own
+                 config (see how existing ones like signature size are supported) so that
+                 generated URLs match the server. Defaults must keep current URLs unchanged.
+               Check how the gem currently handles each affected item. Config options that
+               only affect server behaviour (caching, monitoring, limits, etc.), wording,
+               examples, or description-only changes need no code changes.
+               When unsure, prefer opening a PR and explain your doubts in its body.
 
             3. If no code changes are needed: post a short comment on the issue with
                `gh issue comment ${{ inputs.issue_number }}` listing what changed in the docs and
