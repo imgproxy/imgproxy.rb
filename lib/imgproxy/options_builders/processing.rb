@@ -21,6 +21,7 @@ require "imgproxy/options_casters/adjust"
 require "imgproxy/options_casters/unsharp_masking"
 require "imgproxy/options_casters/blur_detections"
 require "imgproxy/options_casters/draw_detections"
+require "imgproxy/options_casters/colorize"
 require "imgproxy/options_casters/gradient"
 require "imgproxy/options_casters/watermark"
 require "imgproxy/options_casters/watermark_size"
@@ -69,6 +70,7 @@ module Imgproxy
         unsharp_masking: Imgproxy::OptionsCasters::UnsharpMasking,
         blur_detections: Imgproxy::OptionsCasters::BlurDetections,
         draw_detections: Imgproxy::OptionsCasters::DrawDetections,
+        colorize: Imgproxy::OptionsCasters::Colorize,
         gradient: Imgproxy::OptionsCasters::Gradient,
         watermark: Imgproxy::OptionsCasters::Watermark,
         watermark_url: Imgproxy::OptionsCasters::Base64,
