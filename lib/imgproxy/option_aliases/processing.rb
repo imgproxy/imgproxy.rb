@@ -27,6 +27,8 @@ module Imgproxy
       brightness: :br,
       contrast: :co,
       saturation: :sa,
+      monochrome: :mc,
+      duotone: :dt,
       blur: :bl,
       sharpen: :sh,
       pixelate: :pix,
