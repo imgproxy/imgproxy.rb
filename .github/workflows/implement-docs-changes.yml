@@ -6,7 +6,8 @@
 #
 # Requires:
 #   - secrets.CLAUDE_CODE_OAUTH_TOKEN (generate with `claude setup-token`)
-#   - Settings -> Actions -> General -> "Allow GitHub Actions to create and approve pull requests"
+#   - The Claude GitHub App installed on the repo (https://github.com/apps/claude).
+#     Branches and PRs are created as claude[bot], so Test/Lint run on them automatically.
 #
 ---
 name: Implement imgproxy docs changes
@@ -37,6 +38,7 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
+      id-token: write # Claude GitHub App token: its PRs trigger Test/Lint, unlike GITHUB_TOKEN
     env:
       ISSUE: ${{ inputs.issue_number }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -99,7 +101,6 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          github_token: ${{ secrets.GITHUB_TOKEN }}
           claude_args: |
             --model sonnet
             --max-turns 30

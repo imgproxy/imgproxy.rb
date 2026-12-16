@@ -37,6 +37,7 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
+      id-token: write
     uses: ./.github/workflows/implement-docs-changes.yml
     with:
       issue_number: ${{ needs.create-issue.outputs.issue_number }}
