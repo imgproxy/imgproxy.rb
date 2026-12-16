@@ -1,0 +1,138 @@
+#
+# Ports changes from the "Usage" part of the imgproxy docs to the gem using Claude Code.
+#
+# Called by imgproxy-usage-updated.yml right after the issue is created, or run
+# manually from the Actions tab for an existing issue (workflow_dispatch).
+#
+# Requires:
+#   - secrets.CLAUDE_CODE_OAUTH_TOKEN (generate with `claude setup-token`)
+#   - Settings -> Actions -> General -> "Allow GitHub Actions to create and approve pull requests"
+#
+---
+name: Implement imgproxy docs changes
+
+on:
+  workflow_call:
+    inputs:
+      issue_number:
+        description: Number of the "Usage docs of imgproxy have been updated" issue
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Number of the "Usage docs of imgproxy have been updated" issue
+        required: true
+        type: string
+
+concurrency:
+  group: docs-sync
+  cancel-in-progress: false
+
+jobs:
+  implement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    env:
+      ISSUE: ${{ inputs.issue_number }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      # Cheap check without AI: skip if there is no docs diff or a PR already exists
+      - name: Check whether the docs diff is relevant
+        id: check
+        run: |
+          set -euo pipefail
+
+          if [ -n "$(gh pr list --head "docs-sync/issue-$ISSUE" --state all --json number --jq '.[].number')" ]; then
+            echo "A PR for issue #$ISSUE already exists, skipping"
+            echo "relevant=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          range=$(gh issue view "$ISSUE" --json body --jq .body \
+            | grep -oE 'imgproxy-docs/compare/[0-9a-f]+\.\.\.[0-9a-f]+' | head -n1 | sed 's|imgproxy-docs/compare/||' || true)
+
+          if [ -z "$range" ]; then
+            echo "No imgproxy-docs compare link found in issue #$ISSUE, skipping"
+            echo "relevant=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "range=$range" >> "$GITHUB_OUTPUT"
+
+          files=$(gh api "repos/imgproxy/imgproxy-docs/compare/$range" --jq '.files | length')
+          if [ "$files" -gt 0 ]; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No files changed in imgproxy-docs $range, skipping"
+            echo "relevant=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout the repository
+        if: steps.check.outputs.relevant == 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Ruby
+        if: steps.check.outputs.relevant == 'true'
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: 3.1
+          bundler-cache: true
+
+      - name: Implement the changes with Claude
+        if: steps.check.outputs.relevant == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          claude_args: |
+            --model sonnet
+            --max-turns 30
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh api:*),Bash(gh pr create:*),Bash(gh pr list:*),Bash(git:*),Bash(bundle exec rspec:*),Bash(bundle exec rubocop:*)"
+          prompt: |
+            REPO: ${{ github.repository }}
+            ISSUE NUMBER: ${{ inputs.issue_number }}
+            DOCS COMPARE RANGE: ${{ steps.check.outputs.range }}
+
+            You maintain imgproxy.rb, a Ruby gem that builds imgproxy URLs. The "Usage" part
+            of the imgproxy documentation (repo imgproxy/imgproxy-docs) was updated, and the
+            issue above was opened to port these changes to the gem.
+
+            Before changing code, learn the project's conventions from the code itself and
+            from past commits that added or changed options: `git log --oneline -- CHANGELOG.md`,
+            then `git show <sha>` for one or two of them. Follow the same pattern.
+
+            1. Get the docs diff. List changed files first to keep the output small:
+               `gh api repos/imgproxy/imgproxy-docs/compare/${{ steps.check.outputs.range }} --jq '.files[] | [.filename, .status] | @tsv'`
+               Pick the pages of the current (unversioned) docs that describe the URL API:
+               processing options and info options. Ignore copies of older doc versions and
+               pages about server configuration, caching, monitoring, etc. — they don't
+               affect URL generation. Then read only the patches of the pages you picked:
+               `... --jq '.files[] | select(.filename == "<path>") | .patch'`
+
+            2. Decide whether the gem needs changes. It does when a processing or info option,
+               or an argument of one, was added, renamed, removed, or its argument order/format
+               changed. Check how the gem currently handles each affected option.
+               Wording, examples, or description-only changes need no code changes.
+
+            3. If no code changes are needed: post a short comment on the issue with
+               `gh issue comment ${{ inputs.issue_number }}` listing what changed in the docs and
+               why the gem is unaffected. Then stop. Do not open a PR.
+
+            4. Otherwise implement the changes following the same pattern as past commits, including
+               specs and a CHANGELOG.md entry. Do not bump the gem version.
+
+            5. Run `bundle exec rspec` and `bundle exec rubocop` and fix failures until both pass.
+
+            6. Create branch `docs-sync/issue-${{ inputs.issue_number }}`, commit with a concise
+               message in the style of the git log, push it, and open a PR with
+               `gh pr create --base master`. The PR body must summarize the docs changes, list
+               what was implemented, list anything deliberately skipped and why, and end with
+               "Closes #${{ inputs.issue_number }}".

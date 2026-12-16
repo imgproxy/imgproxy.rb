@@ -1,7 +1,8 @@
 #
 # This action is triggered by the repository_dispatch event
 # published by the imgproxy/imgproxy-docs repository.
-# It creates an issue and assign it to the gem's maintainers.
+# It creates an issue and assign it to the gem's maintainers,
+# then tries to implement the changes with Claude (see implement-docs-changes.yml).
 #
 ---
 name: Create an issue about updated imgproxy docs
@@ -16,13 +17,27 @@ jobs:
     permissions:
       contents: read
       issues: write
+    outputs:
+      issue_number: ${{ steps.issue.outputs.number }}
     steps:
       - name: Checkout the repository
         uses: actions/checkout@v4
 
       - name: Create an issue
+        id: issue
         uses: JasonEtco/create-an-issue@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           filename: .github/templates/ISSUE.md
+
+  implement:
+    needs: create-issue
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    uses: ./.github/workflows/implement-docs-changes.yml
+    with:
+      issue_number: ${{ needs.create-issue.outputs.issue_number }}
+    secrets: inherit
