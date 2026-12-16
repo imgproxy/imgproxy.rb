@@ -61,7 +61,7 @@ RSpec.describe Imgproxy::UrlAdapters::Shrine do
 
     let(:shrine_storages) do
       {
-        cache: ::Shrine::Storage::S3.new(**s3_options.merge(prefix: "cache")),
+        cache: ::Shrine::Storage::S3.new(**s3_options, prefix: "cache"),
         store: ::Shrine::Storage::S3.new(**s3_options),
       }
     end

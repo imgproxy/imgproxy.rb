@@ -140,7 +140,9 @@ jobs:
             5. Run `bundle exec rspec` and `bundle exec rubocop` and fix failures until both pass.
 
             6. Create branch `docs-sync/issue-${{ inputs.issue_number }}`, commit with a concise
-               message in the style of the git log, push it, and open a PR with
-               `gh pr create --base master`. The PR body must summarize the docs changes, list
-               what was implemented, list anything deliberately skipped and why, and end with
-               "Closes #${{ inputs.issue_number }}".
+               message in the style of the git log that ends with "(#${{ inputs.issue_number }})", push it, and open a PR with
+               `gh pr create --base master --title "[AUTO-UPDATE] #${{ inputs.issue_number }}: <summary>" --body "$(cat <<'EOF' ... EOF)"`.
+               The title must start with "[AUTO-UPDATE] #${{ inputs.issue_number }}: ". Pass the body through the quoted
+               heredoc as shown and do not escape Markdown backticks in it. The body must summarize the docs changes,
+               list what was implemented, list anything deliberately skipped and why, and end
+               with "Closes #${{ inputs.issue_number }}".

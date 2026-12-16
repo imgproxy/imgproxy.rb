@@ -26,6 +26,9 @@ module Imgproxy
     class Base
       OPTIONS_BUILDER = OptionsBuilders::Base
       OPTION_ALIASES = {}.freeze
+      NEED_ESCAPE_RE = /[@?% ]|[^\p{Ascii}]/.freeze
+      AES_SIZES = {32 => 256, 24 => 196, 16 => 128}.freeze
+      private_constant :NEED_ESCAPE_RE, :AES_SIZES
 
       # @param [Hash] options imgproxy URL options
       # @see Imgproxy.url_for
@@ -52,9 +55,6 @@ module Imgproxy
       private
 
       attr_reader :service
-
-      NEED_ESCAPE_RE = /[@?% ]|[^\p{Ascii}]/.freeze
-      AES_SIZES = {32 => 256, 24 => 196, 16 => 128}.freeze
 
       def extract_builder_options(options)
         @service = options.delete(:service)&.to_sym || :default
