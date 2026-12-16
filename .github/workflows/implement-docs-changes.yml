@@ -54,11 +54,19 @@ jobs:
             exit 0
           fi
 
-          range=$(gh issue view "$ISSUE" --json body --jq .body \
-            | grep -oE 'imgproxy-docs/compare/[0-9a-f]+\.\.\.[0-9a-f]+' | head -n1 | sed 's|imgproxy-docs/compare/||' || true)
+          # Issues link either to a compare (imgproxy-docs/compare/<a>...<b>)
+          # or, in older ones, to a single commit (imgproxy-docs/commit/<sha>)
+          body=$(gh issue view "$ISSUE" --json body --jq .body)
+          range=$(echo "$body" | grep -oE 'imgproxy-docs/compare/[0-9a-f]+\.\.\.[0-9a-f]+' | head -n1 | sed 's|imgproxy-docs/compare/||' || true)
+          if [ -z "$range" ]; then
+            sha=$(echo "$body" | grep -oE 'imgproxy-docs/commit/[0-9a-f]+' | head -n1 | sed 's|imgproxy-docs/commit/||' || true)
+            if [ -n "$sha" ]; then
+              range="$sha^...$sha"
+            fi
+          fi
 
           if [ -z "$range" ]; then
-            echo "No imgproxy-docs compare link found in issue #$ISSUE, skipping"
+            echo "No imgproxy-docs compare or commit link found in issue #$ISSUE, skipping"
             echo "relevant=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
