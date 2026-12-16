@@ -18,6 +18,8 @@ require "imgproxy/options_casters/trim"
 require "imgproxy/options_casters/padding"
 require "imgproxy/options_casters/background"
 require "imgproxy/options_casters/adjust"
+require "imgproxy/options_casters/monochrome"
+require "imgproxy/options_casters/duotone"
 require "imgproxy/options_casters/unsharp_masking"
 require "imgproxy/options_casters/blur_detections"
 require "imgproxy/options_casters/draw_detections"
@@ -63,6 +65,8 @@ module Imgproxy
         brightness: Imgproxy::OptionsCasters::Integer,
         contrast: Imgproxy::OptionsCasters::Float,
         saturation: Imgproxy::OptionsCasters::Float,
+        monochrome: Imgproxy::OptionsCasters::Monochrome,
+        duotone: Imgproxy::OptionsCasters::Duotone,
         blur: Imgproxy::OptionsCasters::Float,
         sharpen: Imgproxy::OptionsCasters::Float,
         pixelate: Imgproxy::OptionsCasters::Integer,
